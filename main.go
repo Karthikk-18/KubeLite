@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"encoding/csv"
 )
 
 type Task struct {
@@ -47,14 +48,17 @@ func main() {
 		},
 	}
 
-	file, err := loadDataset()
+	records, err := loadDataset()
 	if err != nil {
-		fmt.Println("No such file exists")
+		fmt.Println("Failed to load Dataset: \n", err)
 		return
 	}
-	defer file.Close()
 
 	fmt.Println("DataSet loaded succussfully")
+
+	for i, row := range records {
+		fmt.Printf("Row %d: %v\n", i, row)
+	}
 
 	fmt.Println("Pipeline: ", pipeline.Name)
 
@@ -65,10 +69,16 @@ func main() {
 	}
 }
 
-func loadDataset() (*os.File, error) {
+func loadDataset() ([][]string, error) {
 	file, err := os.Open("Data.csv")
 	if err != nil {
 		return nil, err
 	}
-	return file, nil
+	reader := csv.NewReader(file)
+	records, err := reader.ReadAll()
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return records, nil
 }
